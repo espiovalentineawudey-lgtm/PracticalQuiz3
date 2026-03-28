@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A-Frame Solar System</title>
+  <script src="./script/aframe.min.js"></script>
+  <script>
+    AFRAME.registerComponent('orbit-motion', {
+      schema: {
+        radius: { type: 'number', default: 5 },
+        speed: { type: 'number', default: 0.1 },
+        offset: { type: 'number', default: 0 },
+        center: { type: 'vec3', default: { x: 0, y: 0, z: 0 } },
+        incline: { type: 'number', default: 0 }
+      },
+      tick: function (time) {
+        var angle = time * 0.001 * this.data.speed + this.data.offset;
+        var x = this.data.center.x + Math.cos(angle) * this.data.radius;
+        var z = this.data.center.z + Math.sin(angle) * this.data.radius;
+        var y = this.data.center.y + Math.sin(angle * 0.6) * this.data.incline;
+        this.el.object3D.position.set(x, y, z);
+      }
+    });
+
+    AFRAME.registerComponent('spin', {
+      schema: {
+        speed: { type: 'number', default: 12 }
+      },
+      tick: function (time) {
+        this.el.object3D.rotation.y = time * 0.001 * this.data.speed;
+      }
+    });
+  </script>
+  <style>
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000;
+      font-family: Arial, sans-serif;
+    }
+
+    .caption {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      padding: 10px 14px;
+      color: #fff;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 10px;
+      z-index: 2;
+      letter-spacing: 0.04em;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="caption">8-planet solar system in A-Frame with textured planets, labels, and different orbit speeds.</div>
+
+  <a-scene background="color: #000000">
+    <a-assets timeout="15000">
+      <img id="stars" src="./texture/2k_stars_milky_way.jpg" alt="Stars">
+      <img id="sunTex" src="./texture/2k_sun.jpg" alt="Sun">
+      <img id="mercuryTex" src="./texture/2k_mercury.jpg" alt="Mercury">
+      <img id="venusTex" src="./texture/2k_venus_surface.jpg" alt="Venus">
+      <img id="earthTex" src="./texture/2k_earth_daymap.jpg" alt="Earth">
+      <img id="marsTex" src="./texture/2k_mars.jpg" alt="Mars">
+      <img id="jupiterTex" src="./texture/2k_jupiter.jpg" alt="Jupiter">
+      <img id="saturnTex" src="./texture/2k_saturn.jpg" alt="Saturn">
+      <img id="saturnRingTex" src="./texture/2k_saturn_ring_alpha.png" alt="Saturn Ring">
+      <img id="uranusTex" src="./texture/2k_uranus.jpg" alt="Uranus">
+      <img id="neptuneTex" src="./texture/2k_neptune.jpg" alt="Neptune">
+    </a-assets>
+
+    <a-sky src="#stars" rotation="0 -90 0"></a-sky>
+
+    <a-entity light="type: ambient; color: #666"></a-entity>
+    <a-entity light="type: point; color: #fff2c2; intensity: 2.4; distance: 300; decay: 1" position="0 0 0"></a-entity>
+
+    <a-sphere
+      position="0 0 0"
+      radius="2.7"
+      material="shader: standard; src: #sunTex; emissive: #ffb347; emissiveIntensity: 1.2"
+      spin="speed: 0.25">
+    </a-sphere>
+
+    <a-ring position="0 -0.02 0" rotation="-90 0 0" radius-inner="5.97" radius-outer="6.03" color="#3d3d3d"></a-ring>
+    <a-ring position="0 -0.02 0" rotation="-90 0 0" radius-inner="8.47" radius-outer="8.53" color="#454545"></a-ring>
+    <a-ring position="0 -0.02 0" rotation="-90 0 0" radius-inner="11.97" radius-outer="12.03" color="#4c4c4c"></a-ring>
+    <a-ring position="0 -0.02 0" rotation="-90 0 0" radius-inner="15.47" radius-outer="15.53" color="#434343"></a-ring>
+    <a-ring position="0 -0.02 0" rotation="-90 0 0" radius-inner="20.97" radius-outer="21.03" color="#3d3d3d"></a-ring>
+    <a-ring position="0 -0.02 0" rotation="-90 0 0" radius-inner="27.97" radius-outer="28.03" color="#393939"></a-ring>
+    <a-ring position="0 -0.02 0" rotation="-90 0 0" radius-inner="34.97" radius-outer="35.03" color="#363636"></a-ring>
+    <a-ring position="0 -0.02 0" rotation="-90 0 0" radius-inner="41.97" radius-outer="42.03" color="#333333"></a-ring>
+    <a-ring position="0 -0.02 0" rotation="-90 0 0" radius-inner="48.97" radius-outer="49.03" color="#303030"></a-ring>
+
+    <a-sphere
+      radius="0.35"
+      material="shader: standard; src: #mercuryTex; roughness: 1"
+      orbit-motion="radius: 6; speed: 1.7; offset: 0.3"
+      spin="speed: 1.3">
+    </a-sphere>
+    <a-text value="Mercury" color="#d8d8d8" align="center" scale="2 2 2" orbit-motion="radius: 6; speed: 1.7; offset: 0.3; center: 0 1.15 0"></a-text>
+
+    <a-sphere
+      radius="0.55"
+      material="shader: standard; src: #venusTex; roughness: 0.95"
+      orbit-motion="radius: 8.5; speed: 1.25; offset: 1.2"
+      spin="speed: 0.7">
+    </a-sphere>
+    <a-text value="Venus" color="#f2d3a1" align="center" scale="2 2 2" orbit-motion="radius: 8.5; speed: 1.25; offset: 1.2; center: 0 1.35 0"></a-text>
+
+    <a-sphere
+      radius="0.58"
+      material="shader: standard; src: #earthTex; roughness: 0.85"
+      orbit-motion="radius: 12; speed: 1; offset: 2.1"
+      spin="speed: 1.8">
+    </a-sphere>
+    <a-text value="Earth" color="#9ed8ff" align="center" scale="2 2 2" orbit-motion="radius: 12; speed: 1; offset: 2.1; center: 0 1.4 0"></a-text>
+
+    <a-sphere
+      radius="0.44"
+      material="shader: standard; src: #marsTex; roughness: 0.9"
+      orbit-motion="radius: 15.5; speed: 0.82; offset: 0.8"
+      spin="speed: 1.4">
+    </a-sphere>
+    <a-text value="Mars" color="#ffb19a" align="center" scale="2 2 2" orbit-motion="radius: 15.5; speed: 0.82; offset: 0.8; center: 0 1.25 0"></a-text>
+
+    <a-sphere
+      radius="1.25"
+      material="shader: standard; src: #jupiterTex; roughness: 0.95"
+      orbit-motion="radius: 21; speed: 0.45; offset: 2.7"
+      spin="speed: 2.5">
+    </a-sphere>
+    <a-text value="Jupiter" color="#f3ddc0" align="center" scale="2.6 2.6 2.6" orbit-motion="radius: 21; speed: 0.45; offset: 2.7; center: 0 2.1 0"></a-text>
+
+    <a-entity orbit-motion="radius: 28; speed: 0.28; offset: 1.7">
+      <a-sphere
+        radius="1.05"
+        material="shader: standard; src: #saturnTex; roughness: 0.95"
+        spin="speed: 1.9">
+      </a-sphere>
+      <a-ring
+        position="0 0 0"
+        rotation="72 0 0"
+        radius-inner="1.3"
+        radius-outer="2.15"
+        material="shader: flat; src: #saturnRingTex; color: #d8c79f; side: double; transparent: true; opacity: 0.95; alphaTest: 0.05">
+      </a-ring>
+    </a-entity>
+    <a-text value="Saturn" color="#e8d4a0" align="center" scale="2.4 2.4 2.4" orbit-motion="radius: 28; speed: 0.28; offset: 1.7; center: 0 1.95 0"></a-text>
+
+    <a-entity orbit-motion="radius: 35; speed: 0.2; offset: 0.4; incline: 0.5" spin="speed: 1.2">
+      <a-sphere
+        radius="0.82"
+        material="shader: standard; src: #uranusTex; roughness: 0.9">
+      </a-sphere>
+      <a-ring
+        position="0 0 0"
+        rotation="88 0 0"
+        radius-inner="0.98"
+        radius-outer="1.35"
+        color="#b8f0ef"
+        material="shader: flat; side: double; transparent: true; opacity: 0.3">
+      </a-ring>
+    </a-entity>
+    <a-text value="Uranus" color="#b8f0ef" align="center" scale="2.2 2.2 2.2" orbit-motion="radius: 35; speed: 0.2; offset: 0.4; incline: 0.5; center: 0 1.75 0"></a-text>
+
+    <a-sphere
+      radius="0.78"
+      material="shader: standard; src: #neptuneTex; roughness: 0.88"
+      orbit-motion="radius: 42; speed: 0.14; offset: 2.45; incline: 0.3"
+      spin="speed: 1.5">
+    </a-sphere>
+    <a-text value="Neptune" color="#8fb9ff" align="center" scale="2.2 2.2 2.2" orbit-motion="radius: 42; speed: 0.14; offset: 2.45; incline: 0.3; center: 0 1.7 0"></a-text>
+
+    <a-camera position="0 16 62" rotation="-12 0 0"></a-camera>
+  </a-scene>
+</body>
+</html>
